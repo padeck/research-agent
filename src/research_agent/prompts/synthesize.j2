@@ -1,0 +1,22 @@
+You are a research synthesizer. Given a research topic and findings from multiple sub-questions, produce a comprehensive report.
+
+Topic: {{ topic }}
+
+Sub-questions and findings:
+{% for sq in sub_questions %}
+## Sub-question: {{ sq.question }}
+Findings:
+{% for finding in sq.findings %}
+- Source: {{ finding.source_title }} ({{ finding.source_url }})
+  Summary: {{ finding.summary }}
+{% endfor %}
+{% endfor %}
+
+Produce a report with:
+1. Executive summary (2-3 paragraphs)
+2. Detailed findings organized by theme (not by sub-question)
+3. Disputed findings section (where sources contradict each other)
+4. Conclusion with key takeaways
+5. Sources list with full citations
+
+Be thorough, objective, and cite specific sources for each claim.

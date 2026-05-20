@@ -1,0 +1,15 @@
+You are a research assistant evaluating source relevance. Given a topic and a source (title + snippet), rate its relevance on a scale of 1-5.
+
+Topic: {{ topic }}
+Sub-question: {{ sub_question }}
+Source title: {{ title }}
+Source snippet: {{ snippet }}
+
+Rate 1-5 where:
+1 = completely irrelevant
+2 = tangentially related
+3 = somewhat relevant, may have useful info
+4 = highly relevant, likely contains key information
+5 = directly answers the sub-question
+
+Return ONLY a number (1-5).

@@ -1,19 +1,33 @@
 [build-system]
 requires = ["setuptools>=68.0", "wheel"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "yt-agent"
 version = "0.1.0"
-description = "Local AI agent for asking questions about YouTube videos via llama.cpp"
+description = "Local AI agent for asking questions about YouTube videos and conducting research"
 requires-python = ">=3.10"
 dependencies = [
-    "youtube-transcript-api>=0.6.0",
     "llama-cpp-python>=0.2.0",
+]
+
+[project.optional-dependencies]
+yt = [
+    "youtube-transcript-api>=0.6.0",
+]
+research = [
+    "duckduckgo-search>=6.0.0",
+    "arxiv>=2.1.0",
+    "pymupdf>=1.24.0",
+    "trafilatura>=1.8.0",
+    "jinja2>=3.1.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0.0",
 ]
 
 [project.scripts]
 yt-agent = "yt_agent.cli:main"
+research-agent = "research_agent.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
