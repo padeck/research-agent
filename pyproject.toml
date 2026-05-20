@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "yt-agent"
+version = "0.1.0"
+description = "Local AI agent for asking questions about YouTube videos via llama.cpp"
+requires-python = ">=3.10"
+dependencies = [
+    "youtube-transcript-api>=0.6.0",
+    "llama-cpp-python>=0.2.0",
+]
+
+[project.scripts]
+yt-agent = "yt_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
