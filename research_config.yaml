@@ -6,9 +6,11 @@ model:
   n_gpu_layers: -1
 
 search:
-  web_results: 5        # number of DuckDuckGo results per query
-  arxiv_results: 3      # number of arxiv papers per query
-  relevance_threshold: 3  # minimum relevance score (1-5) to fetch full content
+  web_results: 5              # number of DuckDuckGo results per query
+  arxiv_results: 3            # number of arxiv papers per query
+  semantic_scholar_results: 5 # number of Semantic Scholar papers per query
+  wikipedia_results: 3        # number of Wikipedia articles per query
+  relevance_threshold: 3      # minimum relevance score (1-5) to fetch full content
 
 research:
   max_sub_questions: 4  # max sub-questions in research plan (--research mode)

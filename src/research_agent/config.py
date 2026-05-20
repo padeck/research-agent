@@ -23,6 +23,8 @@ class ModelConfig:
 class SearchConfig:
     web_results: int = 10
     arxiv_results: int = 5
+    semantic_scholar_results: int = 5
+    wikipedia_results: int = 3
     relevance_threshold: int = 3
 
 

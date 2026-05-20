@@ -1,0 +1,50 @@
+{
+  "id": "fa527d39",
+  "topic": "who invented the lightbulb",
+  "sub_questions": [
+    "who invented the lightbulb"
+  ],
+  "results": [
+    {
+      "question": "who invented the lightbulb",
+      "status": "pending",
+      "findings": [
+        {
+          "source_title": "Topological Control of Chirality and Spin with Structured Light",
+          "source_url": "https://arxiv.org/pdf/2508.08733.pdf",
+          "source_type": "arxiv",
+          "summary": "The document discusses the concepts of spin and orbital angular momentum (SAM and OAM) of light, which are chiral. SAM is defined by helicity \u03c3 = \u00b11, corresponding to right- and left-handed circular polarization. OAM is quantified by the integer-valued topological charge \u2113= \u00b11, \u00b12, . . . , \u00b1\u221e, with the sign indicating handedness and the magnitude the number of phase twists. These properties are central to modern photonics, including applications in classical and quantum communication, light-matt",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Light&McNaughton_CommComp_2014",
+          "source_url": "https://arxiv.org/pdf/1411.6568.pdf",
+          "source_type": "arxiv",
+          "summary": "The provided content from Light&McNaughton_CommComp_2014 does not contain information related to the invention of the light bulb. Therefore, there is no relevant information to extract for answering the question \"who invented the light bulb.\" The content discusses communication needs for individuals with aphasia and the goals of their interventions.\nThe provided content from Light&McNaughton_CommComp_2014 does not contain any information related to the invention of the light bulb. Therefore, the",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Thomas Edison's Patent Application for the Light Bulb (1880)",
+          "source_url": "https://www.archives.gov/milestone-documents/thomas-edisons-patent-application-for-the-light-bulb",
+          "source_type": "web",
+          "summary": "Thomas Edison received a patent for his \"electric-lamp\" on January 27, 1880. This patent was for an improvement on electric lamps, allowing for a reliable, safe, and practical electric light. Edison's design changes and use of materials, such as carbon filaments, were crucial in making his electric lamp a success. This patent marked a significant milestone, propelling the United States into the electric age and transforming the way people lived. Edison's efforts led to the creation of 1,093 pate",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "The History of the Light Bulb",
+          "source_url": "https://www.energy.gov/articles/history-light-bulb",
+          "source_type": "web",
+          "summary": "The history of the light bulb is a series of incremental improvements by multiple inventors, rather than a single invention. Key figures include Thomas Edison, who is often credited with the modern light bulb, but he built upon the work of earlier inventors. Rebecca Matulka, a digital communications specialist for the Energy Department, has provided insights into the history of energy efficiency, including advancements in light bulbs.",
+          "relevance_score": 0
+        }
+      ],
+      "error": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "status": "researching",
+  "created_at": "2026-05-20T23:07:44.471074+00:00",
+  "updated_at": "2026-05-20T23:12:30.114765+00:00",
+  "error": null
+}

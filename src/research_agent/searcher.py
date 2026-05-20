@@ -1,14 +1,18 @@
-"""Search: DuckDuckGo web search + arxiv paper search."""
+"""Search: DuckDuckGo web search + academic sources + Wikipedia."""
 
 from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import arxiv
 from ddgs import DDGS
+
+from research_agent.sources import SearchResult
+from research_agent.sources.semantic_scholar import search_semantic_scholar
+from research_agent.sources.wikipedia import search_wikipedia
 
 logger = logging.getLogger(__name__)
 
@@ -29,12 +33,9 @@ class SearchResult:
     title: str
     url: str
     snippet: str
-    source_type: str  # "web" or "arxiv"
-    metadata: dict[str, Any] = None
-
-    def __post_init__(self):
-        if self.metadata is None:
-            self.metadata = {}
+    source_type: str
+    metadata: dict[str, Any] = field(default_factory=dict)
+    credibility_score: float = 0.5
 
     def is_junk(self) -> bool:
         url_lower = self.url.lower()
@@ -67,6 +68,7 @@ def search_web(query: str, max_results: int = 10) -> list[SearchResult]:
                 url=item.get("href", ""),
                 snippet=item.get("body", ""),
                 source_type="web",
+                credibility_score=0.4,
             ))
     except Exception as e:
         logger.warning("DuckDuckGo search failed for query: %s (%s)", query, e)
@@ -111,6 +113,7 @@ def search_arxiv(query: str, max_results: int = 5) -> list[SearchResult]:
                     "doi": paper.doi,
                     "categories": paper.categories,
                 },
+                credibility_score=0.6,
             ))
     except arxiv.HTTPError as e:
         logger.warning("Arxiv rate limited (HTTP %d) for query: %s", e.status, query)
@@ -120,15 +123,41 @@ def search_arxiv(query: str, max_results: int = 5) -> list[SearchResult]:
     return results
 
 
-def search(query: str, web_results: int = 10, arxiv_results: int = 5) -> list[SearchResult]:
-    """Run both web and arxiv searches, return combined results."""
+def search(
+    query: str,
+    web_results: int = 10,
+    arxiv_results: int = 5,
+    semantic_scholar_results: int = 5,
+    wikipedia_results: int = 3,
+) -> list[SearchResult]:
+    """Run searches across all sources, return combined results sorted by credibility."""
+    all_results = []
+
     web = search_web(query, max_results=web_results)
+    all_results.extend(web)
 
     if len(web) < 2:
         simple = _simplify_query(query)
         if simple != query.lower():
-            logger.info("Too few results, retrying with simplified query: %s", simple)
-            web = search_web(simple, max_results=web_results)
+            logger.info("Too few web results, retrying with simplified query: %s", simple)
+            all_results.extend(search_web(simple, max_results=web_results))
 
     papers = search_arxiv(query, max_results=arxiv_results)
-    return web + papers
+    all_results.extend(papers)
+
+    scholar = search_semantic_scholar(query, max_results=semantic_scholar_results)
+    all_results.extend(scholar)
+
+    wiki = search_wikipedia(query, max_results=wikipedia_results)
+    all_results.extend(wiki)
+
+    all_results.sort(key=lambda r: r.credibility_score, reverse=True)
+
+    seen_urls = set()
+    unique_results = []
+    for r in all_results:
+        if r.url not in seen_urls:
+            seen_urls.add(r.url)
+            unique_results.append(r)
+
+    return unique_results

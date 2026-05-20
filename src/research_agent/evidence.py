@@ -121,6 +121,8 @@ def gather_evidence(
         query,
         web_results=config.search.web_results,
         arxiv_results=config.search.arxiv_results,
+        semantic_scholar_results=config.search.semantic_scholar_results,
+        wikipedia_results=config.search.wikipedia_results,
     )
 
     if not search_results:

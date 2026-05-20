@@ -73,6 +73,8 @@ class Researcher:
             sub_question,
             web_results=self.config.search.web_results,
             arxiv_results=self.config.search.arxiv_results,
+            semantic_scholar_results=self.config.search.semantic_scholar_results,
+            wikipedia_results=self.config.search.wikipedia_results,
         )
 
         if not search_results:
