@@ -1,0 +1,48 @@
+{
+  "id": "f6a7bc86",
+  "topic": "what is CRISPR gene editing",
+  "sub_questions": [
+    "How does CRISPR-Cas9 technology specifically work in gene editing?",
+    "What are the key components of CRISPR-Cas9 and their functions in gene editing?",
+    "What are the potential applications and benefits of CRISPR gene editing in medicine and agriculture?",
+    "What are the ethical considerations and controversies surrounding CRISPR gene editing technology?"
+  ],
+  "results": [
+    {
+      "question": "How does CRISPR-Cas9 technology specifically work in gene editing?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:09:30.639717+00:00",
+      "completed_at": "2026-05-20T21:09:31.019807+00:00"
+    },
+    {
+      "question": "What are the key components of CRISPR-Cas9 and their functions in gene editing?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:09:31.020223+00:00",
+      "completed_at": "2026-05-20T21:09:31.169782+00:00"
+    },
+    {
+      "question": "What are the potential applications and benefits of CRISPR gene editing in medicine and agriculture?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:09:31.170612+00:00",
+      "completed_at": "2026-05-20T21:09:31.329495+00:00"
+    },
+    {
+      "question": "What are the ethical considerations and controversies surrounding CRISPR gene editing technology?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:09:31.330338+00:00",
+      "completed_at": "2026-05-20T21:09:31.580929+00:00"
+    }
+  ],
+  "status": "completed",
+  "created_at": "2026-05-20T21:09:28.951038+00:00",
+  "updated_at": "2026-05-20T21:09:31.581839+00:00",
+  "error": null
+}

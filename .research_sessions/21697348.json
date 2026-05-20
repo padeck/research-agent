@@ -1,0 +1,48 @@
+{
+  "id": "21697348",
+  "topic": "what are the latest developments in solid state batteries",
+  "sub_questions": [
+    "What are the key materials being used in the latest solid state battery research?",
+    "What are the main challenges in manufacturing solid state batteries and how are they being addressed?",
+    "What are the recent advancements in solid state battery energy density and charging speed?",
+    "How do solid state batteries compare to lithium-ion batteries in terms of safety and cost?"
+  ],
+  "results": [
+    {
+      "question": "What are the key materials being used in the latest solid state battery research?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:34:02.427749+00:00",
+      "completed_at": "2026-05-20T21:34:02.785579+00:00"
+    },
+    {
+      "question": "What are the main challenges in manufacturing solid state batteries and how are they being addressed?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:34:02.785939+00:00",
+      "completed_at": "2026-05-20T21:34:03.382891+00:00"
+    },
+    {
+      "question": "What are the recent advancements in solid state battery energy density and charging speed?",
+      "status": "failed",
+      "findings": [],
+      "error": "No usable findings",
+      "started_at": "2026-05-20T21:34:03.383582+00:00",
+      "completed_at": "2026-05-20T21:34:07.047722+00:00"
+    },
+    {
+      "question": "How do solid state batteries compare to lithium-ion batteries in terms of safety and cost?",
+      "status": "failed",
+      "findings": [],
+      "error": "No search results found",
+      "started_at": "2026-05-20T21:34:07.048345+00:00",
+      "completed_at": "2026-05-20T21:34:07.202602+00:00"
+    }
+  ],
+  "status": "completed",
+  "created_at": "2026-05-20T21:33:59.232784+00:00",
+  "updated_at": "2026-05-20T21:34:07.203186+00:00",
+  "error": null
+}

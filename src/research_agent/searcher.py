@@ -3,13 +3,25 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any
 
 import arxiv
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 
 logger = logging.getLogger(__name__)
+
+JUNK_DOMAINS = [
+    "dict.cc", "leo.org", "dict.leo.org", "collinsdictionary.com",
+    "dict.cc", "dict.tu-chemnitz.de", "pons.com", "langenscheidt.com",
+    "bab.la", "reverso.net", "wordreference.com",
+]
+
+JUNK_PATTERNS = [
+    r"übersetzung", r"translation", r"dictionary", r"definition",
+    r"meaning of", r"translate",
+]
 
 
 @dataclass
@@ -23,6 +35,24 @@ class SearchResult:
     def __post_init__(self):
         if self.metadata is None:
             self.metadata = {}
+
+    def is_junk(self) -> bool:
+        url_lower = self.url.lower()
+        for domain in JUNK_DOMAINS:
+            if domain in url_lower:
+                return True
+        text = (self.title + " " + self.snippet).lower()
+        for pattern in JUNK_PATTERNS:
+            if re.search(pattern, text):
+                return True
+        return False
+
+
+def _filter_results(results: list[SearchResult]) -> list[SearchResult]:
+    filtered = [r for r in results if not r.is_junk()]
+    if len(filtered) < len(results):
+        logger.info("Filtered out %d junk results", len(results) - len(filtered))
+    return filtered
 
 
 def search_web(query: str, max_results: int = 10) -> list[SearchResult]:
@@ -38,22 +68,37 @@ def search_web(query: str, max_results: int = 10) -> list[SearchResult]:
                 snippet=item.get("body", ""),
                 source_type="web",
             ))
-    except Exception:
-        logger.warning("DuckDuckGo search failed for query: %s", query)
+    except Exception as e:
+        logger.warning("DuckDuckGo search failed for query: %s (%s)", query, e)
 
-    return results
+    return _filter_results(results)
+
+
+def _simplify_query(query: str) -> str:
+    stop_words = {"what", "are", "the", "is", "of", "in", "and", "how", "does", "do",
+                  "have", "has", "been", "to", "for", "on", "with", "by", "from",
+                  "that", "which", "this", "these", "those", "can", "could", "would",
+                  "should", "will", "may", "might", "must", "about", "into", "through",
+                  "during", "before", "after", "above", "below", "between", "under",
+                  "again", "further", "then", "once", "here", "there", "when", "where",
+                  "why", "all", "each", "few", "more", "most", "other", "some", "such",
+                  "no", "nor", "not", "only", "own", "same", "so", "than", "too", "very"}
+    words = re.findall(r'\b\w+\b', query.lower())
+    keywords = [w for w in words if w not in stop_words and len(w) > 2]
+    return " ".join(keywords)
 
 
 def search_arxiv(query: str, max_results: int = 5) -> list[SearchResult]:
     """Search academic papers using arxiv."""
     results = []
     try:
+        client = arxiv.Client()
         search = arxiv.Search(
             query=query,
             max_results=max_results,
             sort_by=arxiv.SortCriterion.Relevance,
         )
-        for paper in search.results():
+        for paper in client.results(search):
             results.append(SearchResult(
                 title=paper.title,
                 url=paper.entry_id,
@@ -67,8 +112,10 @@ def search_arxiv(query: str, max_results: int = 5) -> list[SearchResult]:
                     "categories": paper.categories,
                 },
             ))
-    except Exception:
-        logger.warning("Arxiv search failed for query: %s", query)
+    except arxiv.HTTPError as e:
+        logger.warning("Arxiv rate limited (HTTP %d) for query: %s", e.status, query)
+    except Exception as e:
+        logger.warning("Arxiv search failed for query: %s (%s)", query, e)
 
     return results
 
@@ -76,5 +123,12 @@ def search_arxiv(query: str, max_results: int = 5) -> list[SearchResult]:
 def search(query: str, web_results: int = 10, arxiv_results: int = 5) -> list[SearchResult]:
     """Run both web and arxiv searches, return combined results."""
     web = search_web(query, max_results=web_results)
+
+    if len(web) < 2:
+        simple = _simplify_query(query)
+        if simple != query.lower():
+            logger.info("Too few results, retrying with simplified query: %s", simple)
+            web = search_web(simple, max_results=web_results)
+
     papers = search_arxiv(query, max_results=arxiv_results)
     return web + papers
