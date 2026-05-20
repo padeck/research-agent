@@ -1,0 +1,50 @@
+{
+  "id": "d886b72f",
+  "topic": "who invented the lightbulb",
+  "sub_questions": [
+    "who invented the lightbulb"
+  ],
+  "results": [
+    {
+      "question": "who invented the lightbulb",
+      "status": "pending",
+      "findings": [
+        {
+          "source_title": "Who really invented the light bulb? - BBC Science Focus Magazine",
+          "source_url": "https://www.sciencefocus.com/science/who-really-invented-the-light-bulb",
+          "source_type": "web",
+          "summary": "Thomas Edison is often credited with inventing the practical light bulb, but multiple inventors contributed to its development. Key milestones include:\n\n- Alessandro Volta, inventor of the electric battery, developed the voltaic pile in 1799-1800, which emitted light from copper wire.\n- Humphry Davy used the voltaic pile in 1802 to create an electric arc lamp.\n- James Bowman Lindsay and Warren de la Rue created bulbs in 1835 and 1840, respectively, using copper and platinum filaments. However, t",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Topological Control of Chirality and Spin with Structured Light",
+          "source_url": "https://arxiv.org/pdf/2508.08733.pdf",
+          "source_type": "arxiv",
+          "summary": "The document discusses the concepts of spin and orbital angular momentum (SAM and OAM) of light, which are inherently chiral. SAM is defined by helicity \u03c3 = \u00b11, corresponding to right- and left-handed circular polarization. OAM is quantified by the integer-valued topological charge \u2113, with the sign indicating handedness and the magnitude indicating the number of phase twists. These properties are crucial in modern photonics, including applications in communication, light-matter interaction, and ",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Thomas Edison's Patent Application for the Light Bulb (1880)",
+          "source_url": "https://www.archives.gov/milestone-documents/thomas-edisons-patent-application-for-the-light-bulb",
+          "source_type": "web",
+          "summary": "Thomas Edison received a patent for his \"electric-lamp\" on January 27, 1880. This patent was for an improvement on electric lamps, allowing for a reliable, safe, and practical electric light. Edison's design changes and use of carbon filaments led to the successful development of an electric lamp that propelled the United States out of the gaslight era and into the electric age. This innovation was a significant step towards the universal domestic use of electric light.\nThomas Edison received a ",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Who Invented the Light Bulb?",
+          "source_url": "https://www.livescience.com/43424-who-invented-the-light-bulb.html",
+          "source_type": "web",
+          "summary": "Thomas Edison is often credited with inventing the light bulb, but several inventors contributed to its development. Alessandro Volta, Humphrey Davy, and Joseph Swan played significant roles. While Edison is credited with the practical application and mass production of the light bulb, these other inventors laid the groundwork for its invention.\nThe story of the light bulb began with Alessandro Volta in 1800, who developed the voltaic pile, a device that produced a continuous source of electrici",
+          "relevance_score": 0
+        }
+      ],
+      "error": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "status": "completed",
+  "created_at": "2026-05-20T22:36:09.494971+00:00",
+  "updated_at": "2026-05-20T22:39:23.009791+00:00",
+  "error": null
+}

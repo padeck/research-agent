@@ -1,0 +1,306 @@
+"""Evidence gathering and gap detection for QA research."""
+
+from __future__ import annotations
+
+import json
+import logging
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment, FileSystemLoader
+from llama_cpp import Llama
+
+from core.model import query_model
+from research_agent.chunker import chunk_text
+from research_agent.config import Config
+from research_agent.fetcher import fetch_content
+from research_agent.searcher import SearchResult, search
+
+logger = logging.getLogger(__name__)
+
+PROMPTS_DIR = Path(__file__).parent / "prompts"
+
+
+@dataclass
+class Evidence:
+    source_title: str
+    source_url: str
+    source_type: str
+    summary: str
+    relevance_score: int
+    key_claims: list[str] = field(default_factory=list)
+    supports_answer: bool = True
+
+
+@dataclass
+class EvidenceSet:
+    question: str
+    evidences: list[Evidence] = field(default_factory=list)
+    gaps: list[str] = field(default_factory=list)
+    iteration: int = 0
+
+    @property
+    def source_count(self) -> int:
+        return len(self.evidences)
+
+    @property
+    def all_claims(self) -> list[str]:
+        claims = []
+        for e in self.evidences:
+            claims.extend(e.key_claims)
+        return claims
+
+
+def generate_sub_queries(
+    llm: Llama,
+    question: str,
+    existing_evidence: EvidenceSet | None = None,
+    max_queries: int = 3,
+) -> list[str]:
+    """Generate targeted sub-queries to find evidence for the question."""
+    env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
+    template = env.get_template("plan_evidence.j2")
+
+    existing_context = ""
+    if existing_evidence and existing_evidence.evidences:
+        claims = existing_evidence.all_claims
+        existing_context = "\n".join(f"- {c}" for c in claims[:20])
+
+    system_prompt = template.render(
+        question=question,
+        existing_context=existing_context,
+        max_queries=max_queries,
+    )
+    user_prompt = f"Generate search queries for: {question}"
+
+    response = query_model(
+        llm=llm,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        max_tokens=512,
+        temperature=0.3,
+    )
+
+    return _parse_queries(response)
+
+
+def _parse_queries(response: str) -> list[str]:
+    """Parse LLM response into a list of search queries."""
+    response = response.strip()
+
+    json_start = response.find("[")
+    json_end = response.rfind("]")
+    if json_start != -1 and json_end != -1:
+        try:
+            parsed = json.loads(response[json_start:json_end + 1])
+            if isinstance(parsed, list):
+                return [str(q).strip() for q in parsed if str(q).strip()]
+        except json.JSONDecodeError:
+            pass
+
+    queries = []
+    for line in response.split("\n"):
+        line = line.strip().lstrip("-*0123456789. ")
+        if line and len(line) > 5:
+            queries.append(line)
+
+    return queries[:10]
+
+
+def gather_evidence(
+    llm: Llama,
+    query: str,
+    config: Config,
+    max_sources: int = 5,
+) -> EvidenceSet:
+    """Search, fetch, score, and summarize evidence for a query."""
+    evidence_set = EvidenceSet(question=query)
+
+    search_results = search(
+        query,
+        web_results=config.search.web_results,
+        arxiv_results=config.search.arxiv_results,
+    )
+
+    if not search_results:
+        return evidence_set
+
+    scored = _score_relevance(llm, query, search_results)
+    threshold = config.search.relevance_threshold
+    selected = [r for r, score in scored if score >= threshold]
+    selected = selected[:max_sources]
+
+    for result in selected:
+        evidence = _extract_evidence(llm, query, result, config)
+        if evidence:
+            evidence_set.evidences.append(evidence)
+
+    return evidence_set
+
+
+def _score_relevance(
+    llm: Llama,
+    question: str,
+    results: list[SearchResult],
+) -> list[tuple[SearchResult, int]]:
+    """Score search results for relevance to the question."""
+    env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
+    template = env.get_template("relevance_score.j2")
+
+    scored = []
+    for result in results:
+        system_prompt = template.render(
+            question=question,
+            title=result.title,
+            snippet=result.snippet,
+        )
+        user_prompt = f"Rate relevance of: {result.title}"
+
+        try:
+            response = query_model(
+                llm=llm,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_tokens=16,
+                temperature=0.0,
+            )
+            score = int(response.strip()[0])
+            score = max(1, min(5, score))
+        except (ValueError, IndexError):
+            score = 3
+
+        scored.append((result, score))
+
+    return sorted(scored, key=lambda x: x[1], reverse=True)
+
+
+def _extract_evidence(
+    llm: Llama,
+    question: str,
+    result: SearchResult,
+    config: Config,
+) -> Evidence | None:
+    """Fetch content, chunk, summarize, and extract key claims."""
+    content = fetch_content(result.url, result.source_type)
+    if content is None:
+        return None
+
+    chunks = chunk_text(
+        content.full_text,
+        chunk_size=config.research.chunk_size,
+        chunk_overlap=config.research.chunk_overlap,
+    )
+
+    if not chunks:
+        return None
+
+    env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
+    summarize_template = env.get_template("summarize.j2")
+    claims_template = env.get_template("extract_claims.j2")
+
+    summaries = []
+    all_claims = []
+
+    for chunk in chunks[:5]:
+        summarize_prompt = summarize_template.render(
+            question=question,
+            source_title=content.title,
+            source_url=content.url,
+            content=chunk.text,
+        )
+        try:
+            summary = query_model(
+                llm=llm,
+                system_prompt=summarize_prompt,
+                user_prompt=f"Summarize relevant information from {content.title}",
+                max_tokens=512,
+                temperature=0.3,
+            )
+            if summary.strip():
+                summaries.append(summary.strip())
+        except Exception:
+            pass
+
+        claims_prompt = claims_template.render(
+            question=question,
+            content=chunk.text,
+        )
+        try:
+            claims_response = query_model(
+                llm=llm,
+                system_prompt=claims_prompt,
+                user_prompt="Extract key claims",
+                max_tokens=256,
+                temperature=0.0,
+            )
+            claims = _parse_claims(claims_response)
+            all_claims.extend(claims)
+        except Exception:
+            pass
+
+    if not summaries:
+        return None
+
+    return Evidence(
+        source_title=content.title,
+        source_url=content.url,
+        source_type=result.source_type,
+        summary="\n".join(summaries),
+        relevance_score=0,
+        key_claims=all_claims[:10],
+    )
+
+
+def _parse_claims(response: str) -> list[str]:
+    """Parse extracted claims from LLM response."""
+    claims = []
+    for line in response.split("\n"):
+        line = line.strip().lstrip("-*0123456789. ")
+        if line and len(line) > 10:
+            claims.append(line)
+    return claims
+
+
+def detect_gaps(
+    llm: Llama,
+    question: str,
+    evidence_set: EvidenceSet,
+) -> list[str]:
+    """Identify what's still missing to answer the question thoroughly."""
+    if not evidence_set.evidences:
+        return ["No evidence gathered yet"]
+
+    env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
+    template = env.get_template("evaluate_gaps.j2")
+
+    evidence_summary = ""
+    for e in evidence_set.evidences:
+        evidence_summary += f"\nSource: {e.source_title}\n"
+        evidence_summary += f"Claims: {'; '.join(e.key_claims[:5])}\n"
+
+    system_prompt = template.render(
+        question=question,
+        evidence_summary=evidence_summary,
+    )
+    user_prompt = "What gaps remain in the evidence?"
+
+    response = query_model(
+        llm=llm,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        max_tokens=512,
+        temperature=0.3,
+    )
+
+    return _parse_gaps(response)
+
+
+def _parse_gaps(response: str) -> list[str]:
+    """Parse gap analysis into a list of missing pieces."""
+    gaps = []
+    for line in response.split("\n"):
+        line = line.strip().lstrip("-*0123456789. ")
+        if line and len(line) > 5:
+            gaps.append(line)
+    return gaps[:5]

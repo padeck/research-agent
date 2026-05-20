@@ -3,36 +3,37 @@
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import sys
 from pathlib import Path
 
 from rich.console import Console
-from rich.live import Live
+from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn
-from rich.markdown import Markdown
 
 from core.model import load_model
 from research_agent.config import Config
+from research_agent.qa_agent import QAAgent
 from research_agent.researcher import Researcher
 from research_agent.session import Session, list_sessions
 from research_agent.synthesizer import synthesize, report_to_markdown, report_to_json
+from research_agent.answer import answer_to_markdown, answer_to_json
 
 console = Console()
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Research agent: plan, search, read, and synthesize research reports",
+        description="Research agent: answer questions with adaptive research depth",
     )
-    parser.add_argument("topic", nargs="?", help="Research topic")
+    parser.add_argument("question", nargs="?", help="Question to research (or topic in --research mode)")
     parser.add_argument("--model", "-m", required=True, help="Path to GGUF model file")
     parser.add_argument("--config", "-c", help="Path to config file (default: research_config.yaml)")
+    parser.add_argument("--research", action="store_true", help="Research mode: generate topic report instead of QA")
     parser.add_argument("--interactive", "-i", action="store_true", help="Interactive mode")
     parser.add_argument("--output", "-o", choices=["markdown", "json"], help="Output format")
-    parser.add_argument("--output-file", help="Save report to file")
+    parser.add_argument("--output-file", help="Save output to file")
     parser.add_argument("--resume", help="Resume a session by ID")
     parser.add_argument("--list-sessions", action="store_true", help="List saved sessions")
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose logging")
@@ -43,8 +44,8 @@ def main():
         _list_sessions(args)
         return
 
-    if not args.topic and not args.resume:
-        parser.error("topic is required (or use --resume)")
+    if not args.question and not args.resume:
+        parser.error("question is required (or use --resume)")
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.WARNING,
@@ -74,12 +75,56 @@ def main():
         session = None
 
     if args.interactive:
-        _interactive_mode(llm, config, session)
+        _interactive_mode(llm, config, session, args.research)
+    elif args.research:
+        _research_mode(llm, config, args.question, session, args.output_file, args.output)
     else:
-        _one_shot(llm, config, args.topic, session, args.output_file, args.output)
+        _qa_mode(llm, config, args.question, args.output_file, args.output)
 
 
-def _one_shot(llm, config, topic, existing_session, output_file, output_format):
+def _qa_mode(llm, config, question, output_file, output_format):
+    console.print(f"[bold cyan]Researching:[/bold cyan] {question}\n")
+
+    agent = QAAgent(llm, config, question)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        TaskProgressColumn(),
+        TimeElapsedColumn(),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Classifying question complexity...", total=1, completed=0)
+
+        def on_progress(stage, current, total):
+            if stage == "classifying":
+                progress.update(task, description="[cyan]Classifying question complexity...[/cyan]")
+            elif stage == "researching":
+                progress.update(task, description=f"[cyan]{stage}[/cyan]", total=total, completed=current)
+            elif stage == "synthesizing answer":
+                progress.update(task, description="[green]Synthesizing answer...[/green]", total=total, completed=current)
+
+        answer = agent.run(progress_callback=on_progress)
+        progress.update(task, completed=total if 'total' in dir() else 1)
+
+    fmt = output_format or config.output.format
+    if fmt == "json":
+        output = answer_to_json(answer)
+    else:
+        output = answer_to_markdown(answer)
+
+    if output_file:
+        Path(output_file).write_text(output)
+        console.print(f"\n[green]Answer saved to {output_file}[/green]")
+    else:
+        if fmt == "markdown":
+            console.print(Markdown(output))
+        else:
+            console.print(output)
+
+
+def _research_mode(llm, config, topic, existing_session, output_file, output_format):
     if existing_session and existing_session.is_resumable():
         session = existing_session
         console.print(f"[yellow]Resuming session: {session.topic}[/yellow]")
@@ -124,32 +169,33 @@ def _one_shot(llm, config, topic, existing_session, output_file, output_format):
             console.print(output)
 
 
-def _interactive_mode(llm, config, existing_session):
-    console.print(Panel("Interactive Research Mode", style="bold cyan"))
-    console.print("Type a topic to start researching, or 'quit' to exit.\n")
+def _interactive_mode(llm, config, existing_session, research_mode):
+    mode_label = "Research" if research_mode else "QA"
+    console.print(Panel(f"Interactive {mode_label} Mode", style="bold cyan"))
+    console.print("Type a question (or topic in research mode), or 'quit' to exit.\n")
 
     session = existing_session
 
     while True:
         try:
-            topic = console.input("[bold green]Topic:[/bold green] ").strip()
+            prompt = "Topic: " if research_mode else "Question: "
+            user_input = console.input(f"[bold green]{prompt}[/bold green] ").strip()
         except (EOFError, KeyboardInterrupt):
             console.print("\n[yellow]Goodbye![/yellow]")
             break
 
-        if topic.lower() in ("quit", "exit", "q"):
+        if user_input.lower() in ("quit", "exit", "q"):
             console.print("[yellow]Goodbye![/yellow]")
             break
 
-        if not topic:
+        if not user_input:
             continue
 
-        if session and session.is_resumable():
-            console.print(f"[yellow]Resuming: {session.topic}[/yellow]")
+        if research_mode:
+            _research_mode(llm, config, user_input, session, None, None)
         else:
-            session = Session.create(topic=topic, sub_questions=[])
+            _qa_mode(llm, config, user_input, None, None)
 
-        _one_shot(llm, config, topic, session, None, None)
         console.print("\n" + "=" * 60 + "\n")
 
 
@@ -166,7 +212,7 @@ def _list_sessions(args):
         status_color = "green" if s["status"] == "completed" else "yellow"
         console.print(
             f"  [{status_color}]{s['id']}[/{status_color}]  "
-            f"{s['topic']}  "
+            f"{s['topic'][:60]}  "
             f"({s['status']})  "
             f"[dim]{s['updated_at']}[/dim]"
         )

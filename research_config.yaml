@@ -6,18 +6,22 @@ model:
   n_gpu_layers: -1
 
 search:
-  web_results: 5        # number of DuckDuckGo results per sub-question
-  arxiv_results: 3       # number of arxiv papers per sub-question
-  relevance_threshold: 3 # minimum relevance score (1-5) to fetch full content
+  web_results: 5        # number of DuckDuckGo results per query
+  arxiv_results: 3      # number of arxiv papers per query
+  relevance_threshold: 3  # minimum relevance score (1-5) to fetch full content
 
 research:
-  max_sub_questions: 4   # max sub-questions in research plan
+  max_sub_questions: 4  # max sub-questions in research plan (--research mode)
   max_sources_per_question: 3  # max sources to read per sub-question
-  chunk_size: 2000       # characters per chunk
-  chunk_overlap: 200     # overlap between chunks
+  chunk_size: 2000      # characters per chunk
+  chunk_overlap: 200    # overlap between chunks
+
+qa:
+  max_iterations: 3     # default max research iterations (overridden by complexity)
+  max_total_sources: 8  # max total sources across all iterations
 
 output:
-  format: "markdown"     # markdown or json
+  format: "markdown"    # markdown or json
   include_sources: true
   include_disputed: true
 

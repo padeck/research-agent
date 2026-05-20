@@ -1,0 +1,16 @@
+You are a question complexity classifier. Rate the following question on a scale of 1-5.
+
+Question: {{ question }}
+
+Scale:
+1 = Simple factual question (e.g., "What is the capital of France?")
+2 = Straightforward question requiring brief explanation (e.g., "How does a microwave work?")
+3 = Multi-faceted question requiring several sources (e.g., "What caused the 2008 financial crisis?")
+4 = Complex question requiring deep analysis across domains (e.g., "How has AI changed drug discovery?")
+5 = Open-ended question requiring comprehensive research (e.g., "What are the ethical implications of gene editing?")
+
+Return ONLY a JSON object:
+{
+    "complexity": 1-5,
+    "reasoning": "brief explanation of why"
+}

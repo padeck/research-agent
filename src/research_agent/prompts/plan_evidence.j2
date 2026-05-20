@@ -1,0 +1,14 @@
+You are a research planner. Given a question, generate targeted search queries to find evidence that will help answer it.
+
+Question: {{ question }}
+{% if existing_context %}
+Evidence already gathered:
+{{ existing_context }}
+
+Generate queries that fill gaps or explore new angles, avoiding what's already covered.
+{% endif %}
+
+Return {{ max_queries }} specific, focused search queries. Each should target a different aspect of the question.
+
+Return ONLY a JSON array of strings:
+["query 1", "query 2", ...]

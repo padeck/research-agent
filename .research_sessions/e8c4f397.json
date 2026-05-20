@@ -1,0 +1,80 @@
+{
+  "id": "e8c4f397",
+  "topic": "why did the housing market crash in 2008",
+  "sub_questions": [
+    "[2] causes of the 2008 housing market crash",
+    "[2] 2008 housing market crash financial causes",
+    "[2] 2008 housing market crash mortgage industry"
+  ],
+  "results": [
+    {
+      "question": "why did the housing market crash in 2008",
+      "status": "pending",
+      "findings": [
+        {
+          "source_title": "What Causes The Housing Market To Crash?",
+          "source_url": "https://blog.vaster.com/what-causes-housing-market-crash",
+          "source_type": "web",
+          "summary": "The housing market is a crucial sector in any economy, where the majority of average people's wealth is invested. Despite its durability, housing markets can crash, leading to significant economic downturns. This article aims to explain the causes of a housing market crash in a way that a first-time homebuyer can understand. Key causes include:\n\n- **Subprime Mortgages**: The article highlights that subprime mortgages, which are given to borrowers with poor credit histories, played a significant ",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "2012.03012",
+          "source_url": "https://arxiv.org/pdf/2012.03012.pdf",
+          "source_type": "arxiv",
+          "summary": "The 2012.03012 paper discusses the statistical properties of stock market crashes, focusing on the dynamics of rare events such as major crashes. Key points include:\n\n- Major crashes in stock markets are often triggered by new, unanticipated risk factors that investors are not prepared for.\n- These crashes lead to a series of smaller aftershocks, which can be statistically characterized by power-law distributions.\n- The formation of instability in the stock market is attributed to herding behavi",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "1.4 MILLION Homeowners About to Be TRAPPED \u2014 UK Mortgage CRISIS 2026",
+          "source_url": "https://www.youtube.com/watch?v=VSe8HJfpO8k",
+          "source_type": "web",
+          "summary": "The video titled \"1.4 MILLION Homeowners About to Be TRAPPED \u2014 UK Mortgage CRISIS 2026\" discusses a significant mortgage crisis in the UK. It claims that approximately 1.4 million homeowners are at risk of being trapped in their homes due to high mortgage payments. The video suggests this crisis is a result of the 2008 housing market crash, which led to a surge in mortgage debt and property prices. The context implies that these homeowners are facing financial difficulties and may be unable to a",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "2008 financial crisis - Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/2008_financial_crisis",
+          "source_type": "web",
+          "summary": "The 2008 financial crisis in the United States was a major worldwide financial crisis that began in 2007 and culminated in September 2008. Key factors leading to this crisis included:\n\n1. **Excessive speculation on property values**: Both homeowners and financial institutions engaged in speculative behavior, contributing to the 2000s United States housing bubble.\n2. **Predatory lending for subprime mortgages**: This led to an increase in subprime mortgages, which were often given to borrowers wi",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Study offers new perspective on the 2008 housing crash",
+          "source_url": "https://news.uga.edu/new-perspective-on-the-housing-crash/",
+          "source_type": "web",
+          "summary": "The 2008 housing crash was caused by a combination of factors, according to the study. Key factors included:\n\n1. **Exotic Loans**: These loans required minimal documentation and featured variable interest rates, allowing people to buy homes they couldn't afford financially.\n2. **Subprime Defaults**: Homeowners with subprime loans defaulted on their loans, leading to a significant number of foreclosures.\n3. **Rapid Home Price Growth**: Rapidly rising home prices created a \"buy now or miss out\" me",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Subprime mortgage crisis - Wikipedia",
+          "source_url": "https://en.wikipedia.org/wiki/Subprime_mortgage_crisis",
+          "source_type": "web",
+          "summary": "The subprime mortgage crisis of 2007-2010 was a major financial crisis that contributed to the 2008 financial crisis. It led to a severe economic recession, with millions losing their jobs and many businesses going bankrupt. The crisis was triggered by the collapse of the 2000s United States housing bubble and high interest rates, leading to a surge in delinquencies and foreclosures. These events were financed with mortgage-backed securities (MBSes) and collateralized debt obligations (CDOs), wh",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "The Great Recession and Its Aftermath",
+          "source_url": "https://www.federalreservehistory.org/essays/great-recession-and-its-aftermath",
+          "source_type": "web",
+          "summary": "The Great Recession began in 2007 when the US housing market peaked and residential construction started declining. By 2007, losses on mortgage-related financial assets began affecting global financial markets. In December 2007, the US economy entered a recession. Financial firms experienced financial distress, and financial markets experienced significant turbulence. To mitigate the impact, the Federal Reserve provided liquidity and support through various programs. The recession worsened in 20",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Crisis and Response: An FDIC History, 2008\u00ad\u20132013",
+          "source_url": "https://www.fdic.gov/media/18636",
+          "source_type": "web",
+          "summary": "The 2008 housing market crash was fueled by several economic factors. Real estate investors, attracted by the expectation of house price appreciation and cheap credit, entered the market to buy and resell homes for short-term gains, contributing to house price appreciation and encouraging potential homebuyers to act quickly. This speculative behavior led to a housing boom.\n\nMortgage companies also played a role in the housing boom by offering new mortgage products to less-creditworthy borrowers,",
+          "relevance_score": 0
+        }
+      ],
+      "error": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "status": "completed",
+  "created_at": "2026-05-20T22:39:31.701681+00:00",
+  "updated_at": "2026-05-20T22:48:29.715119+00:00",
+  "error": null
+}
