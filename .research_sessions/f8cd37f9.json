@@ -1,0 +1,53 @@
+{
+  "id": "f8cd37f9",
+  "topic": "what are the best poe2 builds right now",
+  "sub_questions": [
+    "[2] best poe2 builds for tank role",
+    "[2] top poe2 builds for dps",
+    "[2] recommended poe2 builds for support role",
+    "[2] current best poe2 builds for caster"
+  ],
+  "results": [
+    {
+      "question": "what are the best poe2 builds right now",
+      "status": "pending",
+      "findings": [
+        {
+          "source_title": "PoE 2 Builds - Best Endgame Builds & Guides for Each Class",
+          "source_url": "https://mobalytics.gg/poe-2/builds",
+          "source_type": "web",
+          "summary": "The PoE 2 Builds page provides a variety of best-endgame builds for each class in Path of Exile 2. For the tank role, the page offers specific builds that are optimized for clearing maps and bosses. While the exact builds are not detailed in the provided content, the page notes that it includes builds from both creators and its own team of experts. It also mentions that tracking support has been updated to include all 0.4 League builds.",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Top 3 PoE 2 0.2.0 Best Tank Builds for Different Classes (Dawn of the Hunt)",
+          "source_url": "https://www.mtmmo.com/news/2111--top-3-poe-2-020-best-tank-builds-for-different-classes-dawn-of-the-hunt",
+          "source_type": "web",
+          "summary": "The article discusses three top tank builds for different classes in POE 2 0.2.0, focusing on durability and low-maintenance playstyles. These builds aim to minimize mistakes and provide a more relaxed experience. Here are the three builds:\n\n1. **Lazy Exile's Lightning-Fast Amazon**: This build uses crit and chill mechanics to create explosive AoE damage. It is described as fast and capable of weaving together these effects for high damage output.\n\n2. **POEGUY's Totem-Based Juggernaut**: This bu",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "POE2 Pro Guide: Top Builds and Gear Recommendations",
+          "source_url": "https://www.3diablogold.com/2025/04/09/poe2-pro-guide-top-builds-and-gear-recommendations/",
+          "source_type": "web",
+          "summary": "The POE2 Pro Guide highlights several top builds for maximizing damage output while maintaining adequate defenses:\n\n1. **The Occultist Build**: Focuses on strong curse support and chaos damage. Key components include curse gems and high chaos damage gear. Efficient use of POE 2 currency can significantly improve performance, especially when targeting chaos-oriented uniques.\n\n2. **The Necromancer Build**: Utilizes powerful minions and requires gear that supports minion life and damage. Support ge",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Path of Exile 2 Custom Build - Best Builds for Dawn of the Hunt",
+          "source_url": "https://levelupper.com/path-of-exile-2/custom-build",
+          "source_type": "web",
+          "summary": "Path of Exile 2 Custom Build offers optimized builds for various Ascendancies and playstyles, tailored to ensure your character is ready for any challenge. Key points include:\n\n- Fully geared and optimized characters\n- Custom-made Path of Exile 2 Character Planner\n- Full set of gear for any chosen class\n- Optimized passive skill tree from Starter to Endgame-ready builds\n- Suitable for bossing and map clear\n- Saves time and delivers perfect builds matching preferences\n- Available from beginner to",
+          "relevance_score": 0
+        }
+      ],
+      "error": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "status": "researching",
+  "created_at": "2026-05-21T10:35:54.927982+00:00",
+  "updated_at": "2026-05-21T10:38:02.093530+00:00",
+  "error": null
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -149,7 +150,11 @@ def search(
     all_results = []
 
     if "web" in sources:
-        web = search_web(query, max_results=web_results)
+        web_query = query
+        if time_sensitive:
+            current_year = datetime.now(timezone.utc).year
+            web_query = f"{query} {current_year}"
+        web = search_web(web_query, max_results=web_results)
         all_results.extend(web)
 
         if len(web) < 2:

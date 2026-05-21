@@ -11,6 +11,12 @@ Evidence already gathered:
 Generate queries that fill gaps or explore new angles, avoiding what's already covered.
 {% endif %}
 
+CRITICAL RULES:
+1. Return ONLY a JSON array of strings, like: ["query one", "query two"]
+2. Do NOT include "query 1", "query 2" prefixes in the actual search terms
+3. For time-sensitive topics, ALWAYS include the current year (2026) in queries
+4. Do NOT include old years (2023, 2024, 2025) unless specifically asked about history
+
 Return {{ max_queries }} specific, focused search queries. Each should target a different aspect of the question.
 
 Return ONLY a JSON array of strings:

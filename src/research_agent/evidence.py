@@ -107,7 +107,8 @@ def _parse_queries(response: str) -> list[str]:
         try:
             parsed = json.loads(response[json_start:json_end + 1])
             if isinstance(parsed, list):
-                return [str(q).strip() for q in parsed if str(q).strip()]
+                queries = [str(q).strip() for q in parsed if str(q).strip()]
+                return _clean_queries(queries)
         except json.JSONDecodeError:
             pass
 
@@ -117,7 +118,36 @@ def _parse_queries(response: str) -> list[str]:
         if line and len(line) > 5:
             queries.append(line)
 
-    return queries[:10]
+    return _clean_queries(queries[:10])
+
+
+def _clean_queries(queries: list[str]) -> list[str]:
+    """Clean and filter queries: remove prefixes, strip quotes, reject outdated ones."""
+    cleaned = []
+    current_year = 2026
+    old_years = {"2023", "2024", "2025"}
+
+    for q in queries:
+        # Remove surrounding quotes first
+        q = q.strip("\"'")
+        # Remove "query 1:", "query 2", "1.", "- ", etc.
+        q = re.sub(r"^(query\s*\d+\s*[:\-]?\s*)", "", q, flags=re.IGNORECASE).strip()
+        q = re.sub(r"^(query\s*\d+)\s+", "", q, flags=re.IGNORECASE).strip()
+        # Remove leading/trailing brackets
+        q = q.strip("[]")
+
+        if not q or len(q) < 3:
+            continue
+
+        # Reject queries that reference old years (likely outdated)
+        year_matches = re.findall(r"\b(20\d{2})\b", q)
+        if any(y in old_years for y in year_matches):
+            logger.debug("  Rejected outdated query: %s", q)
+            continue
+
+        cleaned.append(q)
+
+    return cleaned
 
 
 def gather_evidence(
@@ -159,6 +189,15 @@ def gather_evidence(
     scored = _score_relevance(llm, query, search_results)
     threshold = config.search.relevance_threshold
     selected = [r for r, score in scored if score >= threshold]
+
+    if time_sensitive:
+        from research_agent.recency import compute_recency_score
+        selected = [
+            r for r in selected
+            if compute_recency_score({"metadata": r.metadata}, query) >= 0.5
+        ]
+        logger.debug("  Filtered to %d recent sources (time-sensitive query)", len(selected))
+
     selected = selected[:max_sources]
 
     logger.debug("  Selected %d sources above threshold %d", len(selected), threshold)
