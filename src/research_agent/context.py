@@ -29,6 +29,8 @@ class ContextInfo:
 
 def discover_context(llm: Llama, question: str) -> ContextInfo:
     """Determine if the question is about a versioned/timed topic and find current state."""
+    logger.info("Analyzing question for version/patch context...")
+
     env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
     template = env.get_template("discover_context.j2")
 
@@ -44,18 +46,23 @@ def discover_context(llm: Llama, question: str) -> ContextInfo:
     )
 
     parsed = _parse_context(response)
+    logger.info("Initial assessment: versioned=%s, version=%s",
+               parsed.is_versioned_topic, parsed.current_version or "unknown")
 
     if parsed.is_versioned_topic:
+        logger.info("Searching web for current version: %s", parsed.search_refinement)
         web_results = search_web(
             f"{parsed.search_refinement} current version patch 2025 2026",
             max_results=3,
         )
+        logger.info("Found %d web results for version lookup", len(web_results))
         if web_results:
             context_text = "\n".join(
                 f"{r.title}: {r.snippet[:200]}" for r in web_results[:2]
             )
             refined = _refine_context(llm, question, context_text, parsed)
             if refined:
+                logger.info("Refined version: %s", refined.current_version)
                 return refined
 
     return parsed

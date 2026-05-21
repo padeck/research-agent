@@ -138,6 +138,7 @@ def gather_evidence(
     if context and context.is_versioned_topic and context.current_version:
         search_query = f"{query} {context.current_version}"
 
+    logger.debug("  Searching: %s (sources: %s)", search_query, sources)
     search_results = search(
         search_query,
         web_results=config.search.web_results,
@@ -148,13 +149,21 @@ def gather_evidence(
         time_sensitive=time_sensitive,
     )
 
+    logger.debug("  Found %d raw results", len(search_results))
+
     if not search_results:
+        logger.debug("  No results found")
         return evidence_set
 
+    logger.debug("  Scoring relevance for %d results...", len(search_results))
     scored = _score_relevance(llm, query, search_results)
     threshold = config.search.relevance_threshold
     selected = [r for r, score in scored if score >= threshold]
     selected = selected[:max_sources]
+
+    logger.debug("  Selected %d sources above threshold %d", len(selected), threshold)
+    for r, score in scored[:5]:
+        logger.debug("    [%d/5] %s", score, r.title[:60])
 
     for result in selected:
         evidence = _extract_evidence(llm, query, result, config)

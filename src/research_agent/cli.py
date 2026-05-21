@@ -97,13 +97,18 @@ def _qa_mode(llm, config, question, output_file, output_format):
     ) as progress:
         task = progress.add_task("Classifying question complexity...", total=1, completed=0)
 
+        stage_messages = {
+            "classifying": "[cyan]Classifying question complexity...[/cyan]",
+            "researching": "[cyan]Researching (iterative evidence gathering)...[/cyan]",
+            "synthesizing answer": "[green]Synthesizing answer...[/green]",
+        }
+
         def on_progress(stage, current, total):
-            if stage == "classifying":
-                progress.update(task, description="[cyan]Classifying question complexity...[/cyan]")
-            elif stage == "researching":
-                progress.update(task, description=f"[cyan]{stage}[/cyan]", total=total, completed=current)
-            elif stage == "synthesizing answer":
-                progress.update(task, description="[green]Synthesizing answer...[/green]", total=total, completed=current)
+            desc = stage_messages.get(stage, f"[cyan]{stage}...[/cyan]")
+            if stage == "researching" and total > 0:
+                progress.update(task, description=desc, total=total, completed=current)
+            else:
+                progress.update(task, description=desc)
 
         answer = agent.run(progress_callback=on_progress)
         progress.update(task, completed=total if 'total' in dir() else 1)

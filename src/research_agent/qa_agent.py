@@ -35,39 +35,59 @@ class QAAgent:
         """Execute the full QA research workflow."""
         self._create_session()
 
+        logger.info("=" * 60)
+        logger.info("STAGE 1: Classifying question complexity")
+        logger.info("Question: %s", self.question)
+
         if progress_callback:
             progress_callback("classifying", 0, 0)
 
         self.complexity = classify_question(self.llm, self.question)
         logger.info(
-            "Question complexity: %d/5 (%s) — max %d iterations, %d sources",
+            "Result: complexity=%d/5, depth=%s, max_iterations=%d, max_sources=%d",
             self.complexity["complexity"],
             self.complexity["depth"],
             self.complexity["max_iterations"],
             self.complexity["max_sources"],
         )
 
+        logger.info("=" * 60)
+        logger.info("STAGE 2: Selecting relevant sources")
+
         self.source_plan = select_sources(self.llm, self.question)
         logger.info(
-            "Selected sources: %s (%s) — type: %s",
+            "Result: sources=%s, type=%s, time_sensitive=%s",
             self.source_plan.selected_sources,
-            self.source_plan.reasoning,
             self.source_plan.question_type,
+            self.source_plan.time_sensitive,
         )
+        logger.info("Reasoning: %s", self.source_plan.reasoning)
+
+        logger.info("=" * 60)
+        logger.info("STAGE 3: Discovering context (version/patch detection)")
 
         self.context = discover_context(self.llm, self.question)
         if self.context.is_versioned_topic:
             logger.info(
-                "Versioned topic detected: %s (current: %s)",
-                self.context.key_context,
+                "Result: VERSIONED TOPIC — current=%s",
                 self.context.current_version,
             )
+            logger.info("Context: %s", self.context.key_context)
+            logger.info("Search refinement: %s", self.context.search_refinement)
+        else:
+            logger.info("Result: not a versioned topic")
+
+        logger.info("=" * 60)
+        logger.info("STAGE 4: Iterative research (%d max iterations)", self.complexity["max_iterations"])
 
         max_iterations = self.complexity["max_iterations"]
         max_sources = self.complexity["max_sources"]
 
         for iteration in range(1, max_iterations + 1):
             self.evidence_set.iteration = iteration
+            logger.info("-" * 40)
+            logger.info("ITERATION %d/%d — evidence so far: %d sources",
+                       iteration, max_iterations, len(self.evidence_set.evidences))
 
             if progress_callback:
                 progress_callback(
@@ -77,13 +97,16 @@ class QAAgent:
                 )
 
             if iteration == 1:
+                logger.info("Generating initial search queries...")
                 sub_queries = generate_sub_queries(
                     self.llm,
                     self.question,
                     max_queries=3,
                     context=self.context,
                 )
+                logger.info("Generated %d queries: %s", len(sub_queries), sub_queries)
             else:
+                logger.info("Detecting evidence gaps...")
                 gaps = detect_gaps(self.llm, self.question, self.evidence_set)
                 self.evidence_set.gaps = gaps
 
@@ -91,15 +114,17 @@ class QAAgent:
                     logger.info("No gaps detected, stopping early")
                     break
 
+                logger.info("Found %d gaps: %s", len(gaps), gaps[:3])
                 sub_queries = generate_sub_queries(
                     self.llm,
                     self.question,
                     existing_evidence=self.evidence_set,
                     max_queries=min(2, max(1, 3 - iteration)),
                 )
+                logger.info("Generated %d gap-filling queries: %s", len(sub_queries), sub_queries)
 
-            for query in sub_queries:
-                logger.info("Searching: %s", query)
+            for i, query in enumerate(sub_queries, 1):
+                logger.info("  Query %d/%d: %s", i, len(sub_queries), query)
                 new_evidence = gather_evidence(
                     self.llm,
                     query,
@@ -108,9 +133,12 @@ class QAAgent:
                     source_plan=self.source_plan,
                     context=self.context,
                 )
+                new_count = 0
                 for ev in new_evidence.evidences:
                     if ev.source_url not in {e.source_url for e in self.evidence_set.evidences}:
                         self.evidence_set.evidences.append(ev)
+                        new_count += 1
+                logger.info("  Found %d new sources (total: %d)", new_count, len(self.evidence_set.evidences))
 
             self._save_session()
 
@@ -118,8 +146,10 @@ class QAAgent:
                 logger.info("Reached max sources (%d), stopping", max_sources)
                 break
 
-        if progress_callback:
-            progress_callback("synthesizing answer", max_iterations, max_iterations)
+        logger.info("=" * 60)
+        logger.info("STAGE 5: Synthesizing answer")
+        logger.info("Total evidence: %d sources, %d iterations",
+                   len(self.evidence_set.evidences), self.evidence_set.iteration)
 
         answer = synthesize_answer(
             self.llm,
