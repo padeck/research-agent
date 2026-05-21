@@ -12,6 +12,7 @@ from llama_cpp import Llama
 
 from core.model import query_model
 from research_agent.evidence import EvidenceSet
+from research_agent.recency import add_recency_to_answer, is_time_sensitive
 
 logger = logging.getLogger(__name__)
 
@@ -74,22 +75,28 @@ def synthesize_answer(
         else:
             conflicting.append(entry)
 
+    sources = [
+        {
+            "title": e.source_title,
+            "url": e.source_url,
+            "type": e.source_type,
+        }
+        for e in evidence_set.evidences
+    ]
+
+    recency_note = ""
+    if is_time_sensitive(question):
+        recency_note = add_recency_to_answer(question, sources)
+
     return Answer(
         question=question,
-        direct_answer=parsed.get("answer", response[:2000]),
+        direct_answer=parsed.get("answer", response[:2000]) + recency_note,
         confidence=parsed.get("confidence", 0.5),
         confidence_reasoning=parsed.get("confidence_reasoning", ""),
         supporting_evidence=supporting,
         conflicting_evidence=conflicting,
         uncertainties=parsed.get("uncertainties", []),
-        sources=[
-            {
-                "title": e.source_title,
-                "url": e.source_url,
-                "type": e.source_type,
-            }
-            for e in evidence_set.evidences
-        ],
+        sources=sources,
         iterations=evidence_set.iteration,
         depth=complexity.get("depth", "deep"),
     )

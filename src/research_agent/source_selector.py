@@ -36,6 +36,7 @@ class SourcePlan:
     factual: bool = False
     community: bool = False
     current_events: bool = False
+    time_sensitive: bool = False
 
 
 def select_sources(llm: Llama, question: str) -> SourcePlan:
@@ -81,6 +82,7 @@ def _parse_source_plan(response: str) -> SourcePlan:
                 factual=parsed.get("factual", False),
                 community=parsed.get("community", False),
                 current_events=parsed.get("current_events", False),
+                time_sensitive=parsed.get("time_sensitive", False),
             )
         except json.JSONDecodeError:
             pass

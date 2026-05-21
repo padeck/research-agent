@@ -35,10 +35,14 @@ def get_available_models() -> dict[str, str]:
             part = int(match.group(1))
             if part == 1:
                 base_name = name[:match.start()] + ".gguf"
-                models[base_name] = path
+                safe_label = base_name.replace("_", " ").replace("-", " ")
+                size_mb = os.path.getsize(path) / (1024 * 1024)
+                label = f"{safe_label} ({size_mb:.0f} MB)"
+                models[label] = path
         else:
             size_mb = os.path.getsize(path) / (1024 * 1024)
-            label = f"{name} ({size_mb:.0f} MB)"
+            safe_name = name.replace("_", " ").replace("-", " ")
+            label = f"{safe_name} ({size_mb:.0f} MB)"
             models[label] = path
 
     return dict(sorted(models.items()))

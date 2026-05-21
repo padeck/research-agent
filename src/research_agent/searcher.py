@@ -13,6 +13,7 @@ from ddgs import DDGS
 from research_agent.sources import SearchResult
 from research_agent.sources.semantic_scholar import search_semantic_scholar
 from research_agent.sources.wikipedia import search_wikipedia
+from research_agent.recency import is_time_sensitive
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +131,7 @@ def search(
     semantic_scholar_results: int = 5,
     wikipedia_results: int = 3,
     sources: list[str] | None = None,
+    time_sensitive: bool = False,
 ) -> list[SearchResult]:
     """Run searches across selected sources, return combined results sorted by credibility.
 
@@ -161,7 +163,12 @@ def search(
         all_results.extend(papers)
 
     if "semanticscholar" in sources:
-        scholar = search_semantic_scholar(query, max_results=semantic_scholar_results)
+        year_range = (2023, 2026) if time_sensitive else None
+        scholar = search_semantic_scholar(
+            query,
+            max_results=semantic_scholar_results,
+            year_range=year_range,
+        )
         all_results.extend(scholar)
 
     if "wikipedia" in sources:

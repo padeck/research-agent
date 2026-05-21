@@ -17,6 +17,7 @@ from research_agent.config import Config
 from research_agent.fetcher import fetch_content
 from research_agent.searcher import SearchResult, search
 from research_agent.source_selector import SourcePlan
+from research_agent.recency import is_time_sensitive
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +121,7 @@ def gather_evidence(
     evidence_set = EvidenceSet(question=query)
 
     sources = source_plan.selected_sources if source_plan else None
+    time_sensitive = source_plan.time_sensitive if source_plan else is_time_sensitive(query)
 
     search_results = search(
         query,
@@ -128,6 +130,7 @@ def gather_evidence(
         semantic_scholar_results=config.search.semantic_scholar_results,
         wikipedia_results=config.search.wikipedia_results,
         sources=sources,
+        time_sensitive=time_sensitive,
     )
 
     if not search_results:
