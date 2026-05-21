@@ -2,6 +2,7 @@
 
 import glob
 import os
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -20,14 +21,26 @@ CONFIG_PATH = Path(__file__).parent.parent / "research_config.yaml"
 
 
 def get_available_models() -> dict[str, str]:
-    """Find all GGUF model files."""
+    """Find all GGUF model files, grouping shards together."""
     models = {}
+    shard_pattern = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$")
+
     for path in glob.glob(os.path.join(MODEL_DIR, "*.gguf")):
         name = os.path.basename(path)
-        if "vocab" not in name.lower():
+        if "vocab" in name.lower():
+            continue
+
+        match = shard_pattern.search(name)
+        if match:
+            part = int(match.group(1))
+            if part == 1:
+                base_name = name[:match.start()] + ".gguf"
+                models[base_name] = path
+        else:
             size_mb = os.path.getsize(path) / (1024 * 1024)
             label = f"{name} ({size_mb:.0f} MB)"
             models[label] = path
+
     return dict(sorted(models.items()))
 
 

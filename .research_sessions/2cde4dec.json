@@ -1,0 +1,57 @@
+{
+  "id": "2cde4dec",
+  "topic": "what are the best poe2 builds right now\n",
+  "sub_questions": [
+    "what are the best poe2 builds right now\n"
+  ],
+  "results": [
+    {
+      "question": "what are the best poe2 builds right now\n",
+      "status": "pending",
+      "findings": [
+        {
+          "source_title": "PoE 3.28 Mirage: Ultimate Strength Stacker Build Guide",
+          "source_url": "https://www.mmoexp.com/News/poe-3-28-mirage-ultimate-strength-stacker-build-guide.html",
+          "source_type": "web",
+          "summary": "### PoE 3.28 Mirage: Ultimate Strength Stacker Build Guide\n\n#### Overview\n- **Build Type:** Juggernaut\n- **Target Audience:** Players with significant POE currency and experience, aiming for high-end content.\n- **Key Features:** High investment, high reward, powerful and tanky, excels in damage and survivability.\n- **Playstyle:** Simple and straightforward, focusing on stacking Strength to maximize damage and survivability.\n\n#### Playstyle\n- **Map Navigation:** Use Leap Slam to move through maps",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "How To Choose The Best Starting Build In Path Of Exile 2 Patch 0.3.0? - 5 Recommended Builds",
+          "source_url": "https://www.poecurrency.com/news/poe-2-patch-0-3-0-how-to-choose-best-starting-build",
+          "source_type": "web",
+          "summary": "Based on Patch 0.3.0 of Path of Exile 2, five recommended starting builds for the tank role are suggested. These builds aim to provide a strong foundation for new players to start their league. The key points are:\n\n1. **Balancing and Rework**: The recommended builds are based on the balancing and rework of various classes and skills in this patch.\n2. **Suitable Playstyle**: The builds are recommended based on their suitability for different playstyles, not necessarily as the best for every playe",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "PoE 2 Builds - Best Endgame Builds & Guides for Each Class",
+          "source_url": "https://mobalytics.gg/poe-2/builds",
+          "source_type": "web",
+          "summary": "The PoE 2 Builds section provides a variety of top endgame builds for each class, including those suitable for the caster role. While the source doesn't provide specific top builds for casters, it mentions that all 0.4 League builds are now trackable. To find the best builds for casters, you should look through the guides and builds provided by creators and the team of experts.",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Best Caster Builds in Path of Exile 2: The Third Edict [0.3.0]",
+          "source_url": "https://www.rpgstash.com/blog/best-caster-builds-poe-2-meta-tierlist",
+          "source_type": "web",
+          "summary": "This article discusses the top caster builds in Path of Exile 2 (Patch 0.3.0). It highlights six effective caster builds, emphasizing their power and suitability for various spellcasting roles. While specific builds are not detailed, the article suggests that players should consider using a caster-specific ascendancy class, which is often a strong choice due to its overall effectiveness. For those looking to purchase specific items for these builds, the article recommends checking the Path of Ex",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Builds | Path of Exile 2 Wiki",
+          "source_url": "https://pathofexile2.wiki.fextralife.com/Builds",
+          "source_type": "web",
+          "summary": "This section of the Path of Exile 2 wiki lists best builds for various classes, designed to handle the game's most challenging content and advanced endgame encounters. These builds focus on optimizing passive skill trees, gear combinations, damage scaling, and defensive mechanics. They take into account currently available Skills, Support Gems, and Ascendancies, offering a variety of powerful strategies and archetypes, including crowd controllers, melee-focused damage dealers, mob-clearers, and ",
+          "relevance_score": 0
+        }
+      ],
+      "error": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "status": "researching",
+  "created_at": "2026-05-21T09:08:22.502858+00:00",
+  "updated_at": "2026-05-21T09:11:17.142506+00:00",
+  "error": null
+}
