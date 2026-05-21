@@ -12,6 +12,7 @@ from research_agent.complexity import classify_question
 from research_agent.config import Config
 from research_agent.evidence import EvidenceSet, detect_gaps, gather_evidence, generate_sub_queries
 from research_agent.session import Session
+from research_agent.source_selector import SourcePlan, select_sources
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,14 @@ class QAAgent:
             self.complexity["depth"],
             self.complexity["max_iterations"],
             self.complexity["max_sources"],
+        )
+
+        self.source_plan = select_sources(self.llm, self.question)
+        logger.info(
+            "Selected sources: %s (%s) — type: %s",
+            self.source_plan.selected_sources,
+            self.source_plan.reasoning,
+            self.source_plan.question_type,
         )
 
         max_iterations = self.complexity["max_iterations"]
@@ -84,6 +93,7 @@ class QAAgent:
                     query,
                     self.config,
                     max_sources=max(2, max_sources // len(sub_queries)),
+                    source_plan=self.source_plan,
                 )
                 for ev in new_evidence.evidences:
                     if ev.source_url not in {e.source_url for e in self.evidence_set.evidences}:

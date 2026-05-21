@@ -26,6 +26,7 @@ class SearchConfig:
     semantic_scholar_results: int = 5
     wikipedia_results: int = 3
     relevance_threshold: int = 3
+    reddit_cooldown: float = 3.0
 
 
 @dataclass

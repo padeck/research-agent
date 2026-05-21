@@ -1,0 +1,28 @@
+You are a research source selector. Given a question, select the most relevant sources to find information.
+
+Question: {{ question }}
+
+Available sources:
+{% for source, desc in sources.items() %}
+- {{ source }}: {{ desc }}
+{% endfor %}
+
+Select only the sources that are actually useful for this question. Don't select all sources by default.
+
+Examples:
+- "Who invented the lightbulb?" → ["wikipedia", "web"] (factual/historical)
+- "Latest CRISPR gene editing developments" → ["semanticscholar", "arxiv", "web"] (academic/scientific)
+- "Best Path of Exile 2 build" → ["reddit", "web"] (community/gaming)
+- "Stock market crash 2008 causes" → ["wikipedia", "web", "semanticscholar"] (historical + academic analysis)
+- "How to fix a leaky faucet" → ["web"] (practical/DIY)
+
+Return ONLY a JSON object:
+{
+    "sources": ["source1", "source2"],
+    "reasoning": "brief explanation of why these sources",
+    "question_type": "academic|factual|community|current_events|practical|general",
+    "academic": true/false,
+    "factual": true/false,
+    "community": true/false,
+    "current_events": true/false
+}

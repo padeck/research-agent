@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,17 @@ import requests
 import trafilatura
 
 logger = logging.getLogger(__name__)
+
+# Cooldown between Reddit requests to be respectful of their servers
+# and reduce risk of rate limiting or ToS issues
+REDDIT_COOLDOWN_SECONDS = 3
+_last_reddit_request = 0.0
+
+
+def set_reddit_cooldown(seconds: float):
+    """Set the cooldown between Reddit requests."""
+    global REDDIT_COOLDOWN_SECONDS
+    REDDIT_COOLDOWN_SECONDS = seconds
 
 
 @dataclass
@@ -37,6 +49,22 @@ class ExtractedContent:
         if self.sections:
             return "\n\n".join(f"## {s.heading}\n{s.content}" for s in self.sections)
         return self.body_text
+
+
+SKIPPED_DOMAINS = [
+    "twitter.com", "x.com", "facebook.com",
+    "instagram.com", "tiktok.com", "youtube.com",
+]
+
+
+def _is_reddit(url: str) -> bool:
+    return "reddit.com" in url.lower() or "old.reddit.com" in url.lower()
+
+
+def _is_skippable(url: str) -> bool:
+    """Check if URL is from a domain that's hard to scrape."""
+    url_lower = url.lower()
+    return any(domain in url_lower for domain in SKIPPED_DOMAINS)
 
 
 def _is_pdf(url: str, response: requests.Response | None = None) -> bool:
@@ -64,6 +92,82 @@ def _download(url: str, timeout: int = 30) -> requests.Response | None:
     except Exception as e:
         logger.warning("Failed to download %s: %s", url, e)
         return None
+
+
+def extract_reddit(url: str) -> ExtractedContent | None:
+    """Extract Reddit post and comments via the JSON API.
+
+    Note: This uses Reddit's unofficial JSON endpoint. For production use,
+    consider using the official Reddit API (https://www.reddit.com/prefs/apps)
+    to comply with Reddit's Terms of Service.
+    """
+    global _last_reddit_request
+
+    # Enforce cooldown between Reddit requests
+    now = time.time()
+    time_since_last = now - _last_reddit_request
+    if time_since_last < REDDIT_COOLDOWN_SECONDS:
+        wait_time = REDDIT_COOLDOWN_SECONDS - time_since_last
+        logger.debug("Reddit cooldown: waiting %.1f seconds", wait_time)
+        time.sleep(wait_time)
+    _last_reddit_request = time.time()
+    json_url = url.rstrip("/") + ".json"
+    try:
+        response = requests.get(
+            json_url,
+            headers={"User-Agent": "ResearchAgent/1.0"},
+            timeout=30,
+        )
+        response.raise_for_status()
+        data = response.json()
+    except Exception as e:
+        logger.warning("Failed to fetch Reddit JSON for %s: %s", url, e)
+        return None
+
+    if not data or len(data) < 2:
+        return None
+
+    post_data = data[0].get("data", {}).get("children", [{}])[0].get("data", {})
+    comments_data = data[1].get("data", {}).get("children", [])
+
+    title = post_data.get("title", "")
+    selftext = post_data.get("selftext", "")
+    author = post_data.get("author", "[deleted]")
+    score = post_data.get("score", 0)
+    num_comments = post_data.get("num_comments", 0)
+
+    sections = []
+    if selftext:
+        sections.append(Section(heading="Post", content=selftext))
+
+    comments_text = []
+    for comment in comments_data[:50]:
+        c_data = comment.get("data", {})
+        if c_data.get("body") and c_data.get("body") not in ("[removed]", "[deleted]"):
+            c_author = c_data.get("author", "[deleted]")
+            c_score = c_data.get("score", 0)
+            c_body = c_data.get("body", "")
+            comments_text.append(f"**{c_author}** (score: {c_score}): {c_body}")
+
+    if comments_text:
+        sections.append(Section(heading="Comments", content="\n\n---\n\n".join(comments_text)))
+
+    body_text = f"## {title}\n\n**Author:** {author} | **Score:** {score} | **Comments:** {num_comments}\n\n{selftext}"
+    if comments_text:
+        body_text += "\n\n## Comments\n\n" + "\n\n---\n\n".join(comments_text)
+
+    return ExtractedContent(
+        title=title,
+        url=url,
+        content_type="reddit",
+        sections=sections,
+        body_text=body_text.strip(),
+        metadata={
+            "author": author,
+            "score": score,
+            "num_comments": num_comments,
+        },
+    )
 
 
 def extract_html(url: str, response: requests.Response | None = None) -> ExtractedContent | None:
@@ -184,6 +288,9 @@ def extract_pdf(url: str, response: requests.Response | None = None) -> Extracte
 
 def fetch_content(url: str, source_type: str = "web") -> ExtractedContent | None:
     """Fetch and extract content from a URL, routing to the right extractor."""
+    if _is_reddit(url):
+        return extract_reddit(url)
+
     if source_type == "arxiv" and "pdf_url" not in url:
         arxiv_id = url.split("/")[-1].split("v")[0]
         pdf_url = f"https://arxiv.org/pdf/{arxiv_id}.pdf"

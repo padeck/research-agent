@@ -1,0 +1,57 @@
+{
+  "id": "f188ec5e",
+  "topic": "whats the best poe2 build right now\n",
+  "sub_questions": [
+    "whats the best poe2 build right now\n"
+  ],
+  "results": [
+    {
+      "question": "whats the best poe2 build right now\n",
+      "status": "pending",
+      "findings": [
+        {
+          "source_title": "PoE 2 Builds - Best Endgame Builds & Guides for Each Class",
+          "source_url": "https://mobalytics.gg/poe-2/builds",
+          "source_type": "web",
+          "summary": "The source provides a collection of the best Path of Exile 2 (PoE 2) builds from various creators and experts. It covers different types of builds such as clearing maps, bosses, and budget builds. The content also mentions an updated build tracker that now supports all 0.4 League builds. However, specific detailed builds or statistics are not provided in the source.",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Poe Builds - Path of Exile 2 Builds - Build Guides for Path of Exile 2",
+          "source_url": "https://www.poebuilds.net/",
+          "source_type": "web",
+          "summary": "The Iron Destroyer (Wrecking Ball) build in Path of Exile 2 is highlighted as a powerful and effective build, capable of achieving high levels of effective HP and damage. This build is described as having over 500k effective HP and 40 million DPS, making it a godlike level of strength. It is noted to provide a fast, boss-focused build with nearly invincible capabilities. This build is presented as one of the strongest the author has played.",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "PoE 2 Best Builds Tier List Pre Patch 0.2.0 \u2013 Before Dawn of the Hunt - MMOPIXEL",
+          "source_url": "https://www.mmopixel.com/news/poe-2-best-builds-tier-list-pre-patch-0-2-0-before-dawn-of-the-hunt",
+          "source_type": "web",
+          "summary": "The PoE 2 Best Builds Tier List Pre Patch 0.2.0 \u2013 Before Dawn of the Hunt by MMOPIXEL ranks the top 23 meta builds based on data from top-tier players and streamers. The list is ranked from worst to best. Here are the top 5 builds:\n\n1. **Grenade Deadeye**: A mobility-focused build using Lightning Warp for fast repositioning and Explosive Shot for AoE. While great for clearing packs, its single-target damage and lack of survivability make it less effective in tough encounters.\n\n2. **Grenade Gembl",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Top 5 Meta Builds in PoE 2 Patch 0.4 - Best Endgame Builds for Path of Exile 2 - MMOPIXEL",
+          "source_url": "https://www.mmopixel.com/news/top-5-meta-builds-in-poe-2-patch-0-4-best-endgame-builds-for-path-of-exile-2",
+          "source_type": "web",
+          "summary": "The Patch 0.4 update in Path of Exile 2 significantly altered the endgame, introducing new interactions and Ascendancy nodes. The Walking Calamity Shaman, a popular and beginner-friendly build, focuses on the Druid's Shaman Ascendancy. Key features include the ability to generate Glory from Rage, which activates the \"Walking Calamity\" skill, causing meteors to rain down on enemies. The build is highly tanky, with strong defense and durability, making it an S-tier endgame build. It also offers ex",
+          "relevance_score": 0
+        },
+        {
+          "source_title": "Build Guides - Path of Exile 2",
+          "source_url": "https://maxroll.gg/poe2/build-guides",
+          "source_type": "web",
+          "summary": "The Build Guides on Maxroll.gg provide detailed information for leveling and endgame play across all classes and Ascendancies in Path of Exile 2. They cover Skills, Passives, Gear, Rotation, and Atlas strategies. The guides aim to help players optimize their character builds for maximum effectiveness.",
+          "relevance_score": 0
+        }
+      ],
+      "error": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "status": "completed",
+  "created_at": "2026-05-20T23:34:32.928167+00:00",
+  "updated_at": "2026-05-20T23:37:43.174286+00:00",
+  "error": null
+}

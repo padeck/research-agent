@@ -16,6 +16,7 @@ from research_agent.chunker import chunk_text
 from research_agent.config import Config
 from research_agent.fetcher import fetch_content
 from research_agent.searcher import SearchResult, search
+from research_agent.source_selector import SourcePlan
 
 logger = logging.getLogger(__name__)
 
@@ -113,9 +114,12 @@ def gather_evidence(
     query: str,
     config: Config,
     max_sources: int = 5,
+    source_plan: SourcePlan | None = None,
 ) -> EvidenceSet:
     """Search, fetch, score, and summarize evidence for a query."""
     evidence_set = EvidenceSet(question=query)
+
+    sources = source_plan.selected_sources if source_plan else None
 
     search_results = search(
         query,
@@ -123,6 +127,7 @@ def gather_evidence(
         arxiv_results=config.search.arxiv_results,
         semantic_scholar_results=config.search.semantic_scholar_results,
         wikipedia_results=config.search.wikipedia_results,
+        sources=sources,
     )
 
     if not search_results:

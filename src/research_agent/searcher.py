@@ -129,27 +129,44 @@ def search(
     arxiv_results: int = 5,
     semantic_scholar_results: int = 5,
     wikipedia_results: int = 3,
+    sources: list[str] | None = None,
 ) -> list[SearchResult]:
-    """Run searches across all sources, return combined results sorted by credibility."""
+    """Run searches across selected sources, return combined results sorted by credibility.
+
+    Args:
+        query: Search query.
+        web_results: Number of DuckDuckGo results.
+        arxiv_results: Number of arxiv results.
+        semantic_scholar_results: Number of Semantic Scholar results.
+        wikipedia_results: Number of Wikipedia results.
+        sources: List of sources to search. If None, searches all.
+    """
+    if sources is None:
+        sources = ["web", "arxiv", "semanticscholar", "wikipedia"]
+
     all_results = []
 
-    web = search_web(query, max_results=web_results)
-    all_results.extend(web)
+    if "web" in sources:
+        web = search_web(query, max_results=web_results)
+        all_results.extend(web)
 
-    if len(web) < 2:
-        simple = _simplify_query(query)
-        if simple != query.lower():
-            logger.info("Too few web results, retrying with simplified query: %s", simple)
-            all_results.extend(search_web(simple, max_results=web_results))
+        if len(web) < 2:
+            simple = _simplify_query(query)
+            if simple != query.lower():
+                logger.info("Too few web results, retrying with simplified query: %s", simple)
+                all_results.extend(search_web(simple, max_results=web_results))
 
-    papers = search_arxiv(query, max_results=arxiv_results)
-    all_results.extend(papers)
+    if "arxiv" in sources:
+        papers = search_arxiv(query, max_results=arxiv_results)
+        all_results.extend(papers)
 
-    scholar = search_semantic_scholar(query, max_results=semantic_scholar_results)
-    all_results.extend(scholar)
+    if "semanticscholar" in sources:
+        scholar = search_semantic_scholar(query, max_results=semantic_scholar_results)
+        all_results.extend(scholar)
 
-    wiki = search_wikipedia(query, max_results=wikipedia_results)
-    all_results.extend(wiki)
+    if "wikipedia" in sources:
+        wiki = search_wikipedia(query, max_results=wikipedia_results)
+        all_results.extend(wiki)
 
     all_results.sort(key=lambda r: r.credibility_score, reverse=True)
 
