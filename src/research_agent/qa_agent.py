@@ -10,6 +10,7 @@ from llama_cpp import Llama
 from research_agent.answer import Answer, synthesize_answer
 from research_agent.complexity import classify_question
 from research_agent.config import Config
+from research_agent.context import ContextInfo, discover_context
 from research_agent.evidence import EvidenceSet, detect_gaps, gather_evidence, generate_sub_queries
 from research_agent.session import Session
 from research_agent.source_selector import SourcePlan, select_sources
@@ -26,6 +27,8 @@ class QAAgent:
         self.question = question
         self.evidence_set = EvidenceSet(question=question)
         self.complexity = None
+        self.source_plan = None
+        self.context = ContextInfo()
         self.session = None
 
     def run(self, progress_callback=None) -> Answer:
@@ -52,6 +55,14 @@ class QAAgent:
             self.source_plan.question_type,
         )
 
+        self.context = discover_context(self.llm, self.question)
+        if self.context.is_versioned_topic:
+            logger.info(
+                "Versioned topic detected: %s (current: %s)",
+                self.context.key_context,
+                self.context.current_version,
+            )
+
         max_iterations = self.complexity["max_iterations"]
         max_sources = self.complexity["max_sources"]
 
@@ -70,6 +81,7 @@ class QAAgent:
                     self.llm,
                     self.question,
                     max_queries=3,
+                    context=self.context,
                 )
             else:
                 gaps = detect_gaps(self.llm, self.question, self.evidence_set)
@@ -94,6 +106,7 @@ class QAAgent:
                     self.config,
                     max_sources=max(2, max_sources // len(sub_queries)),
                     source_plan=self.source_plan,
+                    context=self.context,
                 )
                 for ev in new_evidence.evidences:
                     if ev.source_url not in {e.source_url for e in self.evidence_set.evidences}:
@@ -113,6 +126,7 @@ class QAAgent:
             self.question,
             self.evidence_set,
             self.complexity,
+            context=self.context,
         )
 
         self.session.status = "completed"

@@ -1,0 +1,18 @@
+You are a context discovery agent. Based on web search results, determine the current version/patch/state of this topic.
+
+Question: {{ question }}
+Initial guess: {{ initial_version }}
+
+Web search results:
+{{ web_context }}
+
+Extract the actual current version/patch/season/date from the web results. Be specific.
+
+Return ONLY a JSON object:
+{
+    "current_version": "the actual current version/patch/season from web results",
+    "current_date": "current date or empty",
+    "key_context": "brief summary of the current state",
+    "search_refinement": "search term including the current version (e.g., 'Path of Exile 2 patch 0.4 best builds')",
+    "is_versioned_topic": true
+}

@@ -11,8 +11,9 @@ from jinja2 import Environment, FileSystemLoader
 from llama_cpp import Llama
 
 from core.model import query_model
+from research_agent.context import ContextInfo
 from research_agent.evidence import EvidenceSet
-from research_agent.recency import add_recency_to_answer, is_time_sensitive
+from research_agent.recency import add_recency_to_answer, is_time_sensitive, is_realtime
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ def synthesize_answer(
     question: str,
     evidence_set: EvidenceSet,
     complexity: dict,
+    context: ContextInfo | None = None,
 ) -> Answer:
     """Synthesize a direct answer with confidence scoring."""
     env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
@@ -45,10 +47,18 @@ def synthesize_answer(
 
     evidence_context = _format_evidence(evidence_set)
 
+    version_context = ""
+    if context and context.is_versioned_topic:
+        version_context = f"\nCurrent version/state: {context.current_version}"
+        if context.key_context:
+            version_context += f"\nContext: {context.key_context}"
+        version_context += "\nBase your answer on this current version. Note if sources discuss older versions."
+
     system_prompt = template.render(
         question=question,
         evidence_context=evidence_context,
         depth=complexity.get("depth", "deep"),
+        version_context=version_context,
     )
     user_prompt = f"Answer this question thoroughly: {question}"
 
@@ -85,7 +95,13 @@ def synthesize_answer(
     ]
 
     recency_note = ""
-    if is_time_sensitive(question):
+    if is_realtime(question):
+        recency_note = (
+            "\n\n**⚠️ Real-time limitation:** This question asks for current/live information. "
+            "Web search results have a delay and may not reflect the exact current state. "
+            "Verify with live sources for the most up-to-date information."
+        )
+    elif is_time_sensitive(question):
         recency_note = add_recency_to_answer(question, sources)
 
     return Answer(

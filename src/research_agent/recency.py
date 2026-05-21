@@ -29,6 +29,17 @@ def is_time_sensitive(question: str) -> bool:
     return any(kw in question_lower for kw in time_keywords)
 
 
+def is_realtime(question: str) -> bool:
+    """Check if a question expects real-time/live data."""
+    realtime_keywords = [
+        "right now", "at this moment", "live", "currently happening",
+        "what is happening", "what's happening", "as we speak",
+        "this minute", "this second",
+    ]
+    question_lower = question.lower()
+    return any(kw in question_lower for kw in realtime_keywords)
+
+
 def extract_recency_info(text: str) -> dict:
     """Extract date information from text."""
     year_pattern = re.compile(r"\b(20\d{2})\b")

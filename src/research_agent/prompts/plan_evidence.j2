@@ -1,6 +1,9 @@
 You are a research planner. Given a question, generate targeted search queries to find evidence that will help answer it.
 
 Question: {{ question }}
+{% if version_context %}
+{{ version_context }}
+{% endif %}
 {% if existing_context %}
 Evidence already gathered:
 {{ existing_context }}

@@ -18,6 +18,7 @@ from research_agent.fetcher import fetch_content
 from research_agent.searcher import SearchResult, search
 from research_agent.source_selector import SourcePlan
 from research_agent.recency import is_time_sensitive
+from research_agent.context import ContextInfo
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +60,7 @@ def generate_sub_queries(
     question: str,
     existing_evidence: EvidenceSet | None = None,
     max_queries: int = 3,
+    context: ContextInfo | None = None,
 ) -> list[str]:
     """Generate targeted sub-queries to find evidence for the question."""
     env = Environment(loader=FileSystemLoader(PROMPTS_DIR))
@@ -69,9 +71,17 @@ def generate_sub_queries(
         claims = existing_evidence.all_claims
         existing_context = "\n".join(f"- {c}" for c in claims[:20])
 
+    version_context = ""
+    if context and context.is_versioned_topic:
+        version_context = f"\nIMPORTANT: The current version/state is: {context.current_version}"
+        if context.key_context:
+            version_context += f"\nContext: {context.key_context}"
+        version_context += "\nAll search queries MUST include this version/state."
+
     system_prompt = template.render(
         question=question,
         existing_context=existing_context,
+        version_context=version_context,
         max_queries=max_queries,
     )
     user_prompt = f"Generate search queries for: {question}"
@@ -116,6 +126,7 @@ def gather_evidence(
     config: Config,
     max_sources: int = 5,
     source_plan: SourcePlan | None = None,
+    context: ContextInfo | None = None,
 ) -> EvidenceSet:
     """Search, fetch, score, and summarize evidence for a query."""
     evidence_set = EvidenceSet(question=query)
@@ -123,8 +134,12 @@ def gather_evidence(
     sources = source_plan.selected_sources if source_plan else None
     time_sensitive = source_plan.time_sensitive if source_plan else is_time_sensitive(query)
 
+    search_query = query
+    if context and context.is_versioned_topic and context.current_version:
+        search_query = f"{query} {context.current_version}"
+
     search_results = search(
-        query,
+        search_query,
         web_results=config.search.web_results,
         arxiv_results=config.search.arxiv_results,
         semantic_scholar_results=config.search.semantic_scholar_results,

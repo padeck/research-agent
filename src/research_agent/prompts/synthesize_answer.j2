@@ -4,6 +4,9 @@ Question: {{ question }}
 
 Evidence:
 {{ evidence_context }}
+{% if version_context %}
+{{ version_context }}
+{% endif %}
 
 Research depth level: {{ depth }}
 
