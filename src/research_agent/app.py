@@ -3,6 +3,7 @@
 import glob
 import os
 import re
+import tempfile
 from pathlib import Path
 
 import streamlit as st
@@ -51,8 +52,10 @@ def get_available_models() -> dict[str, str]:
 def init_session_state():
     if "running" not in st.session_state:
         st.session_state.running = False
-    if "result" not in st.session_state:
-        st.session_state.result = None
+    if "result_file" not in st.session_state:
+        st.session_state.result_file = None
+    if "result_text" not in st.session_state:
+        st.session_state.result_text = ""
     if "progress_text" not in st.session_state:
         st.session_state.progress_text = ""
 
@@ -141,7 +144,8 @@ def main():
 
     if run_btn and question:
         st.session_state.running = True
-        st.session_state.result = None
+        st.session_state.result_file = None
+        st.session_state.result_text = ""
 
         config = Config.from_file(CONFIG_PATH)
         config.model.path = model_path
@@ -158,22 +162,27 @@ def main():
             else:
                 result = run_research(llm, question, config)
 
-            st.session_state.result = result
+            tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".md", mode="w")
+            tmp.write(result)
+            tmp.close()
+            st.session_state.result_file = tmp.name
+            st.session_state.result_text = result
         except Exception as e:
             st.error(f"Error: {e}")
         finally:
             st.session_state.running = False
 
-    if st.session_state.result:
+    if st.session_state.result_text:
         st.divider()
-        st.markdown(st.session_state.result)
+        st.markdown(st.session_state.result_text)
 
-        st.download_button(
-            label="Download as Markdown",
-            data=st.session_state.result,
-            file_name=f"research_{Path(st.session_state.result).stem or 'result'}.md",
-            mime="text/markdown",
-        )
+        if st.session_state.result_file:
+            st.download_button(
+                label="Download as Markdown",
+                data=st.session_state.result_text,
+                file_name="research_result.md",
+                mime="text/markdown",
+            )
 
 
 if __name__ == "__main__":
