@@ -25,7 +25,7 @@ class Answer:
     question: str
     direct_answer: str
     confidence: float  # 0.0 - 1.0
-    confidence_reasoning: str
+    confidence_reasoning: str = ""
     supporting_evidence: list[dict] = field(default_factory=list)
     conflicting_evidence: list[dict] = field(default_factory=list)
     uncertainties: list[str] = field(default_factory=list)
@@ -179,7 +179,7 @@ def _parse_answer(response: str) -> dict:
                 current_section = "answer"
             elif "confidence" in heading:
                 current_section = "confidence"
-            elif "uncertainty" in heading:
+            elif "uncertain" in heading:
                 current_section = "uncertainties"
             else:
                 current_section = None
@@ -192,6 +192,12 @@ def _parse_answer(response: str) -> dict:
             result["answer"] = content
         elif current_section == "confidence":
             result["confidence_reasoning"] = content
+        elif current_section == "uncertainties":
+            result["uncertainties"] = [
+                l.strip().lstrip("-* ")
+                for l in current_content
+                if l.strip()
+            ]
 
     if not result["answer"]:
         result["answer"] = response[:3000]

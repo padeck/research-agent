@@ -65,20 +65,11 @@ def chunk_text(
     3. If a single paragraph exceeds chunk_size, split by sentences
     4. Apply overlap between chunks
     """
-    if not text or len(text) <= chunk_size:
-        heading = None
-        if preserve_headings:
-            sections = _split_by_headings(text)
-            if sections and sections[0][0]:
-                heading = sections[0][0]
-        return [Chunk(text=text, section_heading=heading)]
-
-    chunks = []
-    index = 0
-
     if preserve_headings:
         sections = _split_by_headings(text)
         if len(sections) > 1:
+            chunks = []
+            index = 0
             for heading, content in sections:
                 if not content:
                     continue
@@ -94,6 +85,12 @@ def chunk_text(
                     chunks.append(sub)
                     index += 1
             return chunks
+
+    if not text or len(text) <= chunk_size:
+        return [Chunk(text=text)]
+
+    chunks = []
+    index = 0
 
     paragraphs = _split_paragraphs(text)
     current_chunk_parts = []

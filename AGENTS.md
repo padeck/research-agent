@@ -29,4 +29,7 @@ Local AI agent that fetches YouTube transcripts, chunks them, and answers questi
 - Attempts sentence-boundary splits when possible
 
 ## Testing
-- No test framework configured yet. Add tests under `tests/` when needed.
+- `pytest` — run all tests (pure unit tests, no LLM required)
+- `pip install -e ".[dev]"` — install dev dependencies (pytest)
+- Tests are in `tests/`, covering extract_video_id, chunkers, recency, search filters, parsing, config, and session logic.
+- All tests are pure unit tests — no model or network needed.

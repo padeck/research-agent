@@ -6,7 +6,7 @@ from youtube_transcript_api import YouTubeTranscriptApi
 def extract_video_id(url: str) -> str:
     """Extract video ID from various YouTube URL formats."""
     if "youtu.be/" in url:
-        return url.split("youtu.be/")[-1].split("?")[0].split("&")[0]
+        return url.split("youtu.be/")[-1].split("?")[0].split("&")[0].rstrip("/")
     if "v=" in url:
         return url.split("v=")[-1].split("&")[0]
     return url.strip()
